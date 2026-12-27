@@ -77,31 +77,5 @@ jobs:
               setContentView(web);
               web.getSettings().setJavaScriptEnabled(true);
               web.getSettings().setDomStorageEnabled(true);
-              web.setWebViewClient(new WebViewClient() {
-                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                  Uri u = r.getUrl();
-                  if ("https".equals(u.getScheme()) &&
-                      "aasubaliyan017-cyber.github.io".equals(u.getHost())) return false;
-                  try {
-                    if ("https".equals(u.getScheme()) || "whatsapp".equals(u.getScheme()))
-                      startActivity(new Intent(Intent.ACTION_VIEW, u));
-                  } catch (Exception e) {}
-                  return true;
-                }
-              });
-              web.loadUrl("https://aasubaliyan017-cyber.github.io/Pizza-point-/");
-            }
-            public void onBackPressed() {
-              if (web.canGoBack()) web.goBack();
-              else super.onBackPressed();
-            }
-          }
-          EOF
-
-      - name: Build APK
-        run: gradle assembleDebug
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Pizza-Point-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+              web
+          
