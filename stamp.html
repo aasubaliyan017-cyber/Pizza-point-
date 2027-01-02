@@ -1,0 +1,27 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>पिज़्ज़ा पॉइंट स्टैम्प कार्ड</title>
+<style>
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#2a2110,#000 70%);color:#f3d27a;font-family:sans-serif;text-align:center}
+main{max-width:360px;margin:auto;padding:20px}h1{margin:0;color:#f2c14e}
+#g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+#g div{aspect-ratio:1;border-radius:50%;border:3px dashed #f2c14e;display:flex;align-items:center;justify-content:center;font-size:2rem}
+#g .on{border-style:solid;background:#f2c14e}
+button{font:bold 1.1rem sans-serif;background:#f2c14e;color:#1a1206;border:0;border-radius:99px;padding:12px 26px}
+</style></head><body><main>
+<h1>🍕 पिज़्ज़ा पॉइंट</h1><div style="letter-spacing:4px">PURBALIYAN</div>
+<p>6 ऑर्डर पर 1 वड़ा पाव मुफ़्त!</p><div id="g"></div><p id="m" role="status"></p><button id="b"></button>
+</main><script>
+const PIN='2580'; /* अपना स्टाफ़ PIN यहाँ बदलें */
+let n=0,armed=false;try{n=+localStorage.getItem('pp-stamp')||0}catch(e){}
+const $=i=>document.getElementById(i);
+function draw(){
+$('g').innerHTML=[0,1,2,3,4,5].map(i=>i<n?'<div class="on">🍕</div>':'<div>'+(i+1)+'</div>').join('');
+$('m').textContent=n>=6?'बधाई! आपका वड़ा पाव मुफ़्त है 🎉':'बाकी ऑर्डर: '+(6-n);
+$('b').textContent=n>=6?'गिफ्ट दे दिया (स्टाफ़)':'स्टैम्प लगाएँ (स्टाफ़)';}
+$('b').onclick=()=>{
+const box=$('pin');
+if(!box){$('b').insertAdjacentHTML('beforebegin','<input id="pin" type="password" inputmode="numeric" placeholder="स्टाफ़ PIN" style="font-size:1.1rem;width:120px;margin:0 8px 12px;padding:8px"><br>');$('pin').focus();return}
+if(box.value!==PIN){box.value='';box.placeholder='गलत PIN';return}
+n=n>=6?0:n+1;try{localStorage.setItem('pp-stamp',n)}catch(e){}
+box.nextElementSibling.remove();box.remove();draw()};
+draw();
+</script></body></html>
