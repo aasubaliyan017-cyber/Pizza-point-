@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>पिज़्ज़ा पॉइंट स्क्रैच कार्ड</title>
+<meta name="claude:search" content="पिज़्ज़ा पॉइंट कैफ़े का स्क्रैच एंड विन पेज। ग्राहक एक कार्ड एक बार घिसता है और 10 इनामों में से निकला गिफ्ट काउंटर पर दिखाता है।">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#c8321f;--ink:#fff8e7;--face:#fff3d1;--text:#4a1c0c;--gold:#ffc531;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#6e1c11;--ink:#fbefd0;--face:#f4e4b8;--gold:#eab223}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo 2',sans-serif;text-align:center}
+main{max-width:380px;margin:auto;padding:16px}
+h1{margin:0;color:var(--gold);font-size:2.3rem;line-height:1.3}
+.card{position:relative;height:180px;margin:14px 0;border-radius:16px;border:3px dashed var(--gold);background:var(--face);color:var(--text);overflow:hidden;user-select:none}
+.prize{height:100%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;padding:0 10px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+button{font:800 1rem 'Baloo 2',sans-serif;border:0;border-radius:99px;padding:10px 20px;background:var(--gold);color:#3a1a0a;touch-action:none;user-select:none;cursor:pointer}
+#msg{font-size:1.2rem;font-weight:800;min-height:3.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>🍕 पिज़्ज़ा पॉइंट</h1>
+<p>एक बार घिसिए और अपना इनाम पाइए!</p>
+<div id="cards"></div>
+<div id="msg" role="status"></div>
+<p>इनाम: बर्गर, मोमोज़, पिज़्ज़ा, डोसा, कोल्ड ड्रिंक, रंगोली, आइसक्रीम, चाय, इडली, सैंडविच</p>
+</main>
+<script>
+/* गिफ्ट यहाँ बदलें: [नाम, मौका] — बड़ा अंक = ज़्यादा बार */
+const GIFTS=[['☕ चाय',20],['🥤 कोल्ड ड्रिंक',18],['इडली',12],['🍨 आइसक्रीम',12],['🎨 रंगोली',10],['🥟 मोमोज़',8],['🥪 सैंडविच',8],['डोसा',6],['🍔 बर्गर',4],['🍕 पिज़्ज़ा',2]];
+const KEY='pp-scratch1',today=new Date().toDateString();
+const $=id=>document.getElementById(id);
+function gift(){let r=Math.random()*GIFTS.reduce((s,g)=>s+g[1],0);for(const g of GIFTS){r-=g[1];if(r<0)return g[0]}return GIFTS[0][0]}
+function fresh(){return{day:today,p:[gift()],done:[0],code:'PP-'+Math.floor(1000+Math.random()*9000)}}
+let s;
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!s||s.day!==today)s=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function result(){
+  $('msg').innerHTML=!s.done[0]?'':'बधाई! आपका इनाम: '+s.p[0]+'<br>कोड '+s.code+' काउंटर पर दिखाएँ ('+new Date().toLocaleDateString('hi-IN')+')';
+}
+function draw(){
+  $('cards').innerHTML='';
+  s.p.forEach((text,i)=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML='<div class="prize">'+text+'</div>';$('cards').appendChild(d);
+    if(s.done[i])return;
+    const c=document.createElement('canvas');d.appendChild(c);
+    c.width=c.clientWidth;c.height=c.clientHeight;
+    const x=c.getContext('2d');
+    x.fillStyle='#a9a9b0';x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='#333';x.font="800 22px 'Baloo 2',sans-serif";x.textAlign='center';x.fillText('यहाँ घिसिए',c.width/2,c.height/2+8);
+    x.globalCompositeOperation='destination-out';
+    let down=false;
+    const rub=e=>{if(!down)return;const r=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,22,0,7);x.fill()};
+    c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);rub(e)};
+    c.onpointermove=rub;
+    c.onpointerup=c.onpointercancel=()=>{
+      down=false;
+      const a=x.getImageData(0,0,c.width,c.height).data;let clear=0;
+      for(let k=3;k<a.length;k+=64)if(!a[k])clear++;
+      if(clear>a.length/64*.45){c.remove();s.done[i]=1;save();result()}
+    };
+  });
+  save();result();
+}
+draw();
+</script>
+</body>
+</html>
